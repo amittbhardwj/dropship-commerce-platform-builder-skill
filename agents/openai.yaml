@@ -1,0 +1,8 @@
+interface:
+  display_name: "Dropship Platform Builder"
+  short_description: "Scaffold custom dropshipping commerce SaaS"
+  brand_color: "#2563EB"
+  default_prompt: "Use $dropship-commerce-platform-builder to audit this repo and scaffold a tenant-aware dropshipping commerce platform MVP without Shopify."
+
+policy:
+  allow_implicit_invocation: true
