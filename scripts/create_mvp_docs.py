@@ -21,6 +21,8 @@ DOCS = {
 ## MVP Features
 
 - Merchant onboarding:
+- Plan selection and trial:
+- Subscription billing:
 - Store setup wizard:
 - Product catalog:
 - Variants:
@@ -36,8 +38,10 @@ DOCS = {
 ## Acceptance Criteria
 
 - Tenant isolation:
+- Billing status gates:
 - RBAC:
-- Webhook idempotency:
+- Stripe Billing webhook idempotency:
+- Stripe Connect webhook idempotency:
 - Audit logs:
 - Tests:
 """,
@@ -54,6 +58,16 @@ DOCS = {
 | CJdropshipping | planned | tenant credential | adapter stub | sandbox tests |
 | Printful | planned | tenant credential | adapter stub | sandbox tests |
 | Printify | planned | tenant credential | adapter stub | sandbox tests |
+
+## SaaS Billing
+
+| Area | Status | MVP Behavior | Production Requirement |
+| --- | --- | --- | --- |
+| Plans | planned | starter/pro plan config | Stripe product/price sync |
+| Trials | planned | trialing subscription status | dunning and conversion policy |
+| Invoices | planned | invoice metadata sync | hosted invoice and PDF access |
+| Metered usage | planned | idempotent usage records | Stripe meter events or usage records |
+| Billing portal | planned | tenant-scoped session | access and return URL validation |
 
 ## Shipping Providers
 

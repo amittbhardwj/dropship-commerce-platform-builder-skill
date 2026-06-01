@@ -18,6 +18,7 @@ Build a custom Shopify-like dropshipping platform without using Shopify.
 - ORM:
 - Jobs:
 - Payments:
+- SaaS billing:
 - Shipping:
 - Accounting:
 - Storage:
@@ -32,6 +33,9 @@ Build a custom Shopify-like dropshipping platform without using Shopify.
 - Storefront:
 - Cart:
 - Checkout:
+- Plans and subscriptions:
+- Invoices:
+- Metered usage:
 - Orders:
 - Fulfillment:
 - Shipping:
@@ -43,9 +47,11 @@ Build a custom Shopify-like dropshipping platform without using Shopify.
 ## Security Requirements
 
 - Tenant isolation:
+- Billing status gates:
 - RBAC:
 - Audit logs:
-- Webhook signatures:
+- Stripe Billing webhook signatures:
+- Stripe Connect webhook signatures:
 - Webhook idempotency:
 - Rate limits:
 - Validation:
@@ -55,7 +61,10 @@ Build a custom Shopify-like dropshipping platform without using Shopify.
 ## Production Boundaries
 
 - Provider certification:
+- Billing dunning:
+- Revenue recognition:
 - Tax:
+- Refunds and disputes:
 - Returns:
 - Fraud:
 - Observability:

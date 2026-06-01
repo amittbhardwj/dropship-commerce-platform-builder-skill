@@ -7,7 +7,11 @@ export type AdapterCapability =
   | "quoteRates"
   | "buyLabel"
   | "getTracking"
-  | "exportAccountingBatch";
+  | "exportAccountingBatch"
+  | "calculateTax"
+  | "commitTaxTransaction"
+  | "reverseTaxTransaction"
+  | "recordUsage";
 
 export interface AdapterContext {
   tenantId: string;
@@ -132,4 +136,56 @@ export interface AccountingAdapter {
   provider: string;
   validateCredentials(context: AdapterContext): Promise<CredentialValidationResult>;
   exportBatch(context: AdapterContext, batch: AccountingExportBatch): Promise<AccountingExportResult>;
+}
+
+export interface TaxCalculationRequest {
+  cartId: string;
+  currency: string;
+  lineItems: Array<{
+    id: string;
+    amountMinor: number;
+    quantity: number;
+    taxCode?: string;
+  }>;
+  shipTo: {
+    countryCode: string;
+    region?: string;
+    postalCode?: string;
+    city?: string;
+  };
+}
+
+export interface TaxCalculationResult {
+  amountMinor: number;
+  currency: string;
+  providerReference?: string;
+  lineItems: Array<{
+    id: string;
+    taxAmountMinor: number;
+    taxRate?: number;
+    jurisdiction?: string;
+  }>;
+}
+
+export interface TaxAdapter {
+  provider: string;
+  validateCredentials(context: AdapterContext): Promise<CredentialValidationResult>;
+  calculateTax(context: AdapterContext, request: TaxCalculationRequest): Promise<TaxCalculationResult>;
+  commitTaxTransaction(context: AdapterContext, orderId: string, providerReference: string): Promise<void>;
+  reverseTaxTransaction?(context: AdapterContext, orderId: string, refundId: string): Promise<void>;
+}
+
+export interface UsageRecordRequest {
+  tenantId: string;
+  eventType: "order_created" | "label_purchased" | "supplier_sync" | "api_call" | "storage_gb";
+  quantity: number;
+  occurredAt: string;
+  idempotencyKey: string;
+}
+
+export interface BillingAdapter {
+  provider: "stripe_billing";
+  createCheckoutSession(context: AdapterContext, planId: string): Promise<{ url: string; sessionId: string }>;
+  createPortalSession(context: AdapterContext): Promise<{ url: string }>;
+  recordUsage(context: AdapterContext, request: UsageRecordRequest): Promise<{ externalUsageId?: string }>;
 }

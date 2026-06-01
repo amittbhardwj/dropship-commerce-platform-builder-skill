@@ -7,6 +7,7 @@ Deliver:
 - mode decision: single-store or multi-tenant SaaS.
 - database schema and migrations.
 - auth, tenant membership, RBAC, audit logs.
+- plan, subscription, and billing status models.
 - `.env.example`, Docker Compose, Redis, PostgreSQL.
 - base layout and admin shell.
 
@@ -22,6 +23,10 @@ Acceptance:
 Deliver:
 
 - merchant signup/onboarding.
+- plan selection.
+- trial activation.
+- billing status screen.
+- Stripe Billing checkout or customer portal session scaffold.
 - store setup wizard.
 - provider credential placeholders.
 - S3-compatible storage scaffold.
@@ -29,6 +34,8 @@ Deliver:
 Acceptance:
 
 - merchant can create tenant/store.
+- tenant receives `trialing`, `active`, or explicitly manual billing status.
+- billing portal/session creation is tenant-scoped.
 - setup status is persisted.
 - credentials are placeholders until real provider access exists.
 
@@ -43,12 +50,14 @@ Deliver:
 - cart.
 - checkout handoff.
 - Stripe Connect account model.
+- subscription-status gate before creating storefront checkout sessions where the product policy requires a paid tenant.
 
 Acceptance:
 
 - merchant can create products and variants.
 - public storefront reads only published products.
 - cart totals are calculated server-side.
+- inactive or past-due tenants cannot create new storefront checkouts unless explicitly allowed by policy.
 
 ## Phase 4: Fulfillment
 
@@ -86,7 +95,9 @@ Acceptance:
 Deliver:
 
 - finance dashboard.
+- SaaS billing dashboard for plan, subscription state, trial dates, invoices, and payment failures.
 - payout and fees model.
+- refund and dispute state placeholders.
 - QuickBooks Online scaffold.
 - Xero scaffold.
 - CSV export fallback.
@@ -94,6 +105,7 @@ Deliver:
 Acceptance:
 
 - admin can view order revenue, shipping cost, estimated supplier cost, fees, and payout status.
+- merchant can view plan, subscription state, current period, and invoices.
 - accounting exports are tenant-scoped.
 
 ## Phase 7: Theme Builder
@@ -115,4 +127,6 @@ Acceptance:
 
 MVP may use limited provider stubs, manual fulfillment, CSV import/export, sandbox payment setup, and single-region deployment.
 
-Production requires tax handling, returns, disputes, fraud review, observability, provider sandbox certification, rate-limit tuning, backups, data retention, compliance review, custom domains, email deliverability, support tooling, and load tests.
+MVP may use Stripe Billing sandbox or manual/internal plan assignment, but the data model and webhooks should remain Stripe Billing-ready.
+
+Production requires tax handling, returns, disputes, fraud review, observability, provider sandbox certification, rate-limit tuning, backups, data retention, compliance review, custom domains, email deliverability, support tooling, billing dunning policy, revenue recognition review, and load tests.

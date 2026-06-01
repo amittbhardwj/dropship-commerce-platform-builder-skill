@@ -59,6 +59,46 @@ Required operations:
 - export fees, refunds, supplier costs, shipping costs.
 - store external IDs and sync status.
 
+## SaaS Billing Integration
+
+Use Stripe Billing for platform subscriptions paid by merchants. Keep it separate from Stripe Connect.
+
+Required operations:
+
+- create or find Stripe customer for tenant.
+- create subscription checkout session.
+- create billing portal session.
+- sync subscription state from webhooks.
+- sync invoice state from webhooks.
+- record metered usage with idempotency keys.
+- gate platform actions by subscription status and entitlements.
+
+Required webhook events:
+
+- `checkout.session.completed`.
+- `customer.subscription.created`.
+- `customer.subscription.updated`.
+- `customer.subscription.deleted`.
+- `invoice.payment_succeeded`.
+- `invoice.payment_failed`.
+
+## Tax Provider Adapter
+
+Tax can be a production boundary, but the interface should exist early.
+
+Targets:
+
+- Stripe Tax.
+- TaxJar or Avalara when the product needs them.
+- manual/no-tax fallback for early MVP jurisdictions only.
+
+Required operations:
+
+- calculate tax for cart.
+- commit tax transaction for paid order.
+- reverse or adjust tax transaction for refund.
+- expose provider reference IDs for reconciliation.
+
 ## Credential Handling
 
 - Store provider credential metadata by tenant.

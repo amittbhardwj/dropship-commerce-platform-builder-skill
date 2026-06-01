@@ -1,6 +1,6 @@
 ---
 name: dropship-commerce-platform-builder
-description: Build or extend a custom Shopify-like dropshipping commerce platform without Shopify. Use for scaffolding single-store or multi-tenant SaaS commerce platforms with storefront, catalog, supplier adapters, shipping, Stripe Connect, accounting, theme builder, tenant isolation, RBAC, audit logs, webhooks, jobs, tests, and safe .env.example-only configuration.
+description: Build or extend a custom Shopify-like dropshipping commerce platform without Shopify. Use for scaffolding single-store or multi-tenant SaaS commerce platforms with storefront, catalog, supplier adapters, shipping, Stripe Connect, SaaS merchant billing, accounting, theme builder, tenant isolation, RBAC, audit logs, webhooks, jobs, tests, and safe .env.example-only configuration.
 ---
 
 # Dropship Commerce Platform Builder
@@ -48,7 +48,8 @@ Default stack:
 - Next.js App Router, TypeScript, React, Tailwind CSS, shadcn/ui.
 - PostgreSQL, Prisma.
 - Redis and BullMQ.
-- Stripe Connect.
+- Stripe Connect for storefront customer payments.
+- Stripe Billing for merchant SaaS plans, trials, invoices, and usage billing.
 - Shippo or EasyPost.
 - QuickBooks Online and Xero scaffolds.
 - S3-compatible storage.
@@ -77,13 +78,14 @@ Choose the alternate only when the repo is already Python-heavy or the user asks
    - mark production boundaries explicitly.
 3. Architecture:
    - model tenant-aware ownership through `tenantId` and usually `storeId`.
+   - separate SaaS merchant billing from storefront customer payment routing.
    - create server-side authorization checks for every tenant resource.
    - keep storefront public reads separate from merchant/admin writes.
 4. Data model:
-   - create tenants, stores, users, memberships, roles, audit logs, products, variants, supplier mappings, carts, orders, fulfillments, shipments, provider accounts, webhooks, files, theme versions, payouts, and accounting exports.
+   - create tenants, stores, users, memberships, roles, plans, subscriptions, invoices, usage records, audit logs, products, variants, supplier mappings, carts, orders, fulfillments, shipments, provider accounts, webhooks, files, theme versions, payouts, and accounting exports.
    - add indexes for tenant-scoped queries and webhook idempotency.
 5. API boundaries:
-   - define merchant/admin APIs, public storefront APIs, webhook endpoints, background job handlers, provider adapter ports, and internal services.
+   - define merchant/admin APIs, public storefront APIs, billing portal/session APIs, webhook endpoints, background job handlers, provider adapter ports, and internal services.
 6. Scaffold features:
    - merchant onboarding.
    - store setup wizard.
@@ -92,6 +94,7 @@ Choose the alternate only when the repo is already Python-heavy or the user asks
    - storefront.
    - cart and checkout.
    - Stripe Connect account model.
+   - Stripe Billing plan, subscription, trial, invoice, billing portal, and metered usage model.
    - order dashboard.
    - manual fulfillment.
    - automated supplier fulfillment adapters.
@@ -102,7 +105,8 @@ Choose the alternate only when the repo is already Python-heavy or the user asks
    - accounting provider adapters.
 7. Tests:
    - add unit tests for adapters and validation.
-   - add integration tests for tenant isolation, RBAC, webhooks, checkout boundaries, jobs, and CSV imports.
+   - add integration tests for tenant isolation, RBAC, webhooks, checkout boundaries, subscription status enforcement, jobs, and CSV imports.
+   - add billing tests for plan selection, trial activation, billing portal sessions, Stripe Billing webhooks, and past-due/canceled tenant restrictions.
    - add smoke tests for onboarding, catalog, storefront, cart, checkout handoff, and order fulfillment.
 8. Verification:
    - run the smallest meaningful lint/type/test/build gates available.
@@ -135,6 +139,35 @@ Use TODOs only where external credentials, sandbox accounts, or provider API acc
 - Xero.
 - CSV export fallback.
 
+## Billing Requirements
+
+Treat these as separate payment systems:
+
+- Stripe Billing charges merchants for the SaaS platform.
+- Stripe Connect routes storefront customer payments to merchant accounts.
+
+Scaffold:
+
+- pricing plans and entitlements.
+- tenant subscriptions.
+- trial periods.
+- billing portal sessions.
+- invoices.
+- usage records for metered billing.
+- billing webhook handlers.
+- billing status gates for admin, checkout, fulfillment, provider sync, and bulk jobs.
+
+For MVP, allow manual/internal plan assignment only when explicitly chosen. In multi-tenant SaaS mode, default to Stripe Billing-ready models and webhooks.
+
+## Tax, Refund, and Dispute Requirements
+
+Design state and interfaces early, even if full automation is production-bound:
+
+- order payment states: `unpaid`, `paid`, `partially_refunded`, `refunded`, `disputed`, `chargeback_lost`.
+- refund records and dispute records.
+- tax adapter boundary with calculate and commit operations.
+- ledger entries for refunds, disputes, platform fees, fee reversals, supplier costs, and shipping costs.
+
 ## Theme Builder Requirements
 
 Create an agentic no-code theme builder concept that:
@@ -158,6 +191,7 @@ Require these before calling work complete:
 - RBAC.
 - webhook signature verification.
 - webhook idempotency.
+- Stripe Billing webhook verification and Stripe Connect webhook verification.
 - audit logs.
 - rate limiting.
 - input validation.
@@ -174,7 +208,8 @@ A successful run produces:
 - phased MVP plan with MVP vs production boundaries.
 - tenant-aware architecture and database model changes or docs.
 - scaffolded merchant, storefront, fulfillment, finance, integration, and theme-builder surfaces appropriate to the repo.
+- separate SaaS billing and storefront payment routing with subscription status enforcement.
 - adapter interfaces and at least manual/CSV fallbacks when provider credentials are unavailable.
-- tests for tenant isolation, RBAC, idempotent webhooks, validation, and core commerce flows.
+- tests for tenant isolation, RBAC, idempotent webhooks, billing gates, validation, and core commerce flows.
 - safe `.env.example` placeholders only.
 - verification results with commands run.

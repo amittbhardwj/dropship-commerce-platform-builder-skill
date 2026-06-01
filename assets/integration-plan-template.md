@@ -3,7 +3,7 @@
 ## Provider
 
 - Name:
-- Category: supplier | shipping | accounting | payment | storage
+- Category: supplier | shipping | accounting | payment | billing | tax | storage
 - MVP status: manual | stub | sandbox | production
 - Owner:
 
@@ -25,6 +25,7 @@
 - [ ] webhook handling
 - [ ] idempotency
 - [ ] retry behavior
+- [ ] billing or entitlement gates where relevant
 
 ## Data Mapping
 
@@ -32,6 +33,7 @@
 - Provider object:
 - Required external IDs:
 - Tenant/store scope:
+- Entitlement or billing impact:
 
 ## Webhooks
 

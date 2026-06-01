@@ -22,10 +22,19 @@
 
 ## Webhooks
 
-- Verify provider signatures.
+- Verify provider signatures for supplier, shipping, accounting, tax, Stripe Connect, and Stripe Billing webhooks.
 - Store webhook event IDs.
 - Process each provider event idempotently.
+- Separate Stripe Connect webhook handling from Stripe Billing webhook handling.
+- Treat invoice and subscription webhooks as billing-authoritative, then sync local subscription state.
 - Return safe responses without leaking internals.
+
+## Billing Gates
+
+- Check tenant subscription status server-side before checkout creation, fulfillment submission, provider sync, bulk jobs, and paid-feature admin actions.
+- Do not trust browser-provided plan, subscription, or entitlement values.
+- Allow read-only/admin recovery access for past-due tenants only if product policy requires it.
+- Audit plan changes, billing portal sessions, subscription updates, invoice syncs, and entitlement overrides.
 
 ## Validation
 

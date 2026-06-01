@@ -22,8 +22,16 @@ REDIS_URL="redis://localhost:6379"
 
 # Stripe Connect
 STRIPE_SECRET_KEY="replace_me"
-STRIPE_WEBHOOK_SECRET="replace_me"
 STRIPE_CONNECT_CLIENT_ID="replace_me"
+STRIPE_CONNECT_WEBHOOK_SECRET="replace_me"
+
+# Stripe Billing
+STRIPE_BILLING_WEBHOOK_SECRET="replace_me"
+STRIPE_BILLING_PORTAL_RETURN_URL="http://localhost:3000/admin/billing"
+STRIPE_PRICE_STARTER_MONTHLY="price_replace_me"
+STRIPE_PRICE_PRO_MONTHLY="price_replace_me"
+STRIPE_PRICE_USAGE_ORDER="meter_or_price_replace_me"
+STRIPE_PRICE_USAGE_LABEL="meter_or_price_replace_me"
 
 # Shipping Providers
 SHIPPO_API_TOKEN="replace_me"
